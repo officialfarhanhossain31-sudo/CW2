@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BrainX | Your Second Brain</title>
+  <meta
+    name="description"
+    content="BrainX turns notes, ideas, and research into a living visual knowledge system powered by AI."
+  >
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  >
+  <style>
+    :root {
+      --bg: #06131a;
+      --bg-soft: #0d1f28;
+      --panel: rgba(10, 29, 39, 0.74);
+      --panel-strong: rgba(10, 29, 39, 0.92);
+      --line: rgba(129, 233, 255, 0.18);
+      --text: #edf9fb;
+      --muted: #9fc0ca;
+      --cyan: #8df3ff;
+      --aqua: #34d5eb;
+      --coral: #ff835f;
+      --gold: #ffd37a;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+      --radius: 26px;
+      --max-width: 1180px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Outfit", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(52, 213, 235, 0.22), transparent 28%),
+        radial-gradient(circle at 85% 20%, rgba(255, 131, 95, 0.18), transparent 22%),
+        radial-gradient(circle at bottom, rgba(141, 243, 255, 0.09), transparent 24%),
+        linear-gradient(180deg, #041118 0%, #07161d 48%, #031017 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(circle at center, black 55%, transparent 100%);
+      opacity: 0.3;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    .container {
+      width: min(var(--max-width), calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--cyan);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), var(--coral));
+      box-shadow: 0 0 18px rgba(255, 211, 122, 0.75);
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(16px);
+      background: rgba(4, 17, 24, 0.68);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 78px;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.45), transparent 32%),
+        linear-gradient(145deg, rgba(141, 243, 255, 0.92), rgba(52, 213, 235, 0.18));
+      color: #04212b;
+      box-shadow: 0 10px 30px rgba(52, 213, 235, 0.3);
+    }
+
+    .nav-links,
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      font-size: 0.97rem;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--text);
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 22px;
+      border-radius: 16px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      transition:
+        transform 0.2s ease,
+        border-color 0.2s ease,
+        background 0.2s ease;
+      cursor: pointer;
+    }
+
+    .button:hover,
+    .button:focus-visible {
+      transform: translateY(-2px);
+    }
+
+    .button-ghost {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+    }
+
+    .button-primary {
+      background: linear-gradient(135deg, var(--cyan), var(--coral));
+      color: #072029;
+      box-shadow: 0 18px 40px rgba(52, 213, 235, 0.22);
+    }
+
+    .hero {
+      padding: 74px 0 46px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 36px;
+      align-items: center;
+    }
+
+    .hero-copy h1 {
+      margin: 18px 0 18px;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(3rem, 6vw, 5.4rem);
+      line-height: 0.94;
+      letter-spacing: -0.05em;
+    }
+
+    .hero-copy p {
+      margin: 0 0 28px;
+      max-width: 640px;
+      font-size: 1.08rem;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      max-width: 700px;
+    }
+
+    .metric {
+      padding: 18px 18px 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .metric strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 1.6rem;
+      color: var(--cyan);
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .hero-visual {
+      position: relative;
+      min-height: 560px;
+    }
+
+    .brain-shell {
+      position: relative;
+      height: 100%;
+      padding: 28px;
+      border-radius: 34px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)),
+        rgba(7, 22, 29, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .brain-shell::before,
+    .brain-shell::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(6px);
+    }
+
+    .brain-shell::before {
+      inset: 16px auto auto -58px;
+      width: 180px;
+      height: 180px;
+      background: rgba(141, 243, 255, 0.12);
+    }
+
+    .brain-shell::after {
+      right: -40px;
+      bottom: -30px;
+      width: 200px;
+      height: 200px;
+      background: rgba(255, 131, 95, 0.1);
+    }
+
+    .visual-label {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 26px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .visual-label strong {
+      display: block;
+      color: var(--text);
+      font-size: 1.05rem;
+    }
+
+    .status-pill {
+      padding: 9px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      white-space: nowrap;
+    }
+
+    .brain-map {
+      position: relative;
+      z-index: 1;
+      height: 320px;
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at center, rgba(52, 213, 235, 0.12), transparent 50%),
+        linear-gradient(180deg, rgba(13, 31, 40, 0.85), rgba(6, 19, 26, 0.85));
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+
+    .brain-map svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .map-node {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 104px;
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: rgba(7, 29, 39, 0.86);
+      border: 1px solid rgba(141, 243, 255, 0.24);
+      box-shadow: 0 16px 28px rgba(0, 0, 0, 0.22);
+      font-size: 0.93rem;
+      animation: bob 5s ease-in-out infinite;
+    }
+
+    .map-node span {
+      position: relative;
+      z-index: 1;
+    }
+
+    .map-node::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: inherit;
+      background: linear-gradient(135deg, rgba(141, 243, 255, 0.14), transparent 65%);
+    }
+
+    .map-node.core {
+      top: 40%;
+      left: 37%;
+      color: #05202a;
+      background: linear-gradient(135deg, var(--cyan), #b9fbff);
+      border-color: transparent;
+      font-weight: 700;
+      animation-duration: 4.6s;
+    }
+
+    .map-node.n1 { top: 10%; left: 12%; }
+    .map-node.n2 { top: 14%; right: 10%; animation-delay: -1s; }
+    .map-node.n3 { left: 9%; bottom: 16%; animation-delay: -2s; }
+    .map-node.n4 { right: 14%; bottom: 12%; animation-delay: -1.5s; }
+    .map-node.n5 { top: 58%; left: 4%; animation-delay: -0.5s; }
+    .map-node.n6 { top: 58%; right: 2%; animation-delay: -2.3s; }
+
+    .insight-panel {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .insight-card {
+      padding: 18px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .insight-card h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .insight-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 0.95rem;
+    }
+
+    section {
+      padding: 44px 0;
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: end;
+      margin-bottom: 24px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(2rem, 3vw, 3rem);
+      letter-spacing: -0.04em;
+    }
+
+    .section-heading p {
+      margin: 0;
+      max-width: 540px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .feature-grid,
+    .steps,
+    .story-grid,
+    .testimonial-grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .feature-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .card {
+      position: relative;
+      padding: 24px;
+      border-radius: var(--radius);
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 30%);
+      pointer-events: none;
+    }
+
+    .feature-icon {
+      width: 50px;
+      height: 50px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 18px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(141, 243, 255, 0.2), rgba(255, 131, 95, 0.16));
+      font-size: 1.2rem;
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 1.22rem;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .story-grid {
+      grid-template-columns: 1.1fr 0.9fr;
+      align-items: stretch;
+    }
+
+    .story-copy ul {
+      padding: 0;
+      margin: 20px 0 0;
+      list-style: none;
+      display: grid;
+      gap: 14px;
+    }
+
+    .story-copy li {
+      padding: 16px 18px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .story-copy strong {
+      color: var(--text);
+    }
+
+    .story-panel {
+      display: grid;
+      gap: 16px;
+    }
+
+    .mini-card {
+      padding: 22px;
+      border-radius: 24px;
+      background: var(--panel-strong);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: var(--shadow);
+    }
+
+    .mini-card h3,
+    .mini-card h4 {
+      margin: 0 0 8px;
+    }
+
+    .mini-card p,
+    .mini-card li {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .mini-card ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .step-number {
+      display: inline-flex;
+      width: 38px;
+      height: 38px;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      border-radius: 50%;
+      background: rgba(141, 243, 255, 0.14);
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .stats-band {
+      margin-top: 12px;
+      padding: 28px;
+      border-radius: 30px;
+      background:
+        linear-gradient(135deg, rgba(141, 243, 255, 0.1), rgba(255, 131, 95, 0.08)),
+        rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .stat-box strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-family: "Space Grotesk", sans-serif;
+      letter-spacing: -0.04em;
+    }
+
+    .stat-box span {
+      color: var(--muted);
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+    }
+
+    .gallery-main,
+    .gallery-side {
+      display: grid;
+      gap: 18px;
+    }
+
+    .image-card {
+      position: relative;
+      min-height: 260px;
+      border-radius: 28px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: var(--shadow);
+      isolation: isolate;
+    }
+
+    .image-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.04);
+      transition: transform 0.5s ease;
+    }
+
+    .image-card:hover img {
+      transform: scale(1.11);
+    }
+
+    .image-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 18%, rgba(4, 17, 24, 0.72) 100%);
+      z-index: 1;
+    }
+
+    .image-caption {
+      position: absolute;
+      left: 22px;
+      right: 22px;
+      bottom: 20px;
+      z-index: 2;
+    }
+
+    .image-caption h3 {
+      margin: 0 0 6px;
+      font-size: 1.25rem;
+    }
+
+    .image-caption p {
+      margin: 0;
+      color: rgba(237, 249, 251, 0.78);
+      line-height: 1.6;
+    }
+
+    .testimonial-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    blockquote {
+      margin: 0 0 18px;
+      font-size: 1.08rem;
+      line-height: 1.8;
+      color: var(--text);
+    }
+
+    cite {
+      font-style: normal;
+      color: var(--muted);
+    }
+
+    .cta-card {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      padding: 30px;
+      border-radius: 34px;
+      background:
+        radial-gradient(circle at top right, rgba(255, 131, 95, 0.22), transparent 28%),
+        linear-gradient(135deg, rgba(141, 243, 255, 0.08), rgba(255, 255, 255, 0.03)),
+        rgba(7, 24, 31, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: var(--shadow);
+    }
+
+    .cta-card h2 {
+      margin: 0 0 10px;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(2rem, 4vw, 3.4rem);
+      letter-spacing: -0.04em;
+    }
+
+    .cta-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .cta-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .cta-item {
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+    }
+
+    .cta-item strong {
+      color: var(--text);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .toast-stack {
+      position: fixed;
+      top: 96px;
+      right: 18px;
+      z-index: 30;
+      display: grid;
+      gap: 10px;
+      width: min(310px, calc(100vw - 36px));
+      pointer-events: none;
+    }
+
+    .toast {
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(7, 24, 31, 0.92);
+      border: 1px solid rgba(141, 243, 255, 0.18);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+      transform: translateX(24px);
+      opacity: 0;
+      animation: toast-in 0.45s ease forwards;
+    }
+
+    .toast strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.96rem;
+      color: var(--cyan);
+    }
+
+    .toast span {
+      color: var(--muted);
+      font-size: 0.93rem;
+      line-height: 1.5;
+    }
+
+    footer {
+      padding: 38px 0 56px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.1fr repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .footer-card {
+      padding: 20px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .footer-card h3,
+    .footer-card h4 {
+      margin: 0 0 10px;
+    }
+
+    .footer-card p,
+    .footer-card a {
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      color: rgba(159, 192, 202, 0.72);
+      font-size: 0.92rem;
+      text-align: center;
+    }
+
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes toast-in {
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @media (max-width: 1080px) {
+      .hero-grid,
+      .story-grid,
+      .gallery,
+      .cta-card,
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .feature-grid,
+      .testimonial-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .steps,
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .nav {
+        flex-wrap: wrap;
+        padding: 10px 0;
+      }
+
+      .nav-links {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+        gap: 10px;
+        overflow-x: auto;
+        padding-bottom: 6px;
+      }
+
+      .nav-actions {
+        margin-left: auto;
+      }
+
+      .hero {
+        padding-top: 44px;
+      }
+
+      .hero-metrics,
+      .feature-grid,
+      .steps,
+      .stats-grid,
+      .testimonial-grid,
+      .insight-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-visual {
+        min-height: auto;
+      }
+
+      .brain-shell {
+        padding: 20px;
+      }
+
+      .brain-map {
+        height: 420px;
+      }
+
+      .map-node {
+        min-width: 96px;
+        padding: 10px 14px;
+        font-size: 0.88rem;
+      }
+
+      .map-node.core {
+        top: 41%;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+
+      .map-node.n1 { top: 8%; left: 6%; }
+      .map-node.n2 { top: 10%; right: 4%; }
+      .map-node.n3 { left: 4%; bottom: 24%; }
+      .map-node.n4 { right: 6%; bottom: 19%; }
+      .map-node.n5 { top: 62%; left: 5%; }
+      .map-node.n6 { top: 64%; right: 4%; }
+
+      .section-heading {
+        flex-direction: column;
+        align-items: start;
+      }
+
+      .toast-stack {
+        top: auto;
+        bottom: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="#">
+        <span class="brand-mark">BX</span>
+        <span>BrainX</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#visuals">Visuals</a>
+        <a href="#stories">Stories</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="button button-ghost" href="login.html">Login</a>
+        <a class="button button-primary" href="signup.html">Sign Up</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">AI Memory Engine For Thinkers</span>
+          <h1>Build a living map of everything your mind creates.</h1>
+          <p>
+            BrainX transforms scattered ideas, notes, research, and sparks of curiosity into
+            a connected knowledge system. Think less about where you saved something and more
+            about how your thoughts evolve, connect, and become usable insight.
+          </p>
+
+          <div class="hero-actions">
+            <a class="button button-primary" href="dashboard.html">Enter Brain</a>
+            <a class="button button-ghost" href="#features">Explore Features</a>
+          </div>
+
+          <div class="hero-metrics" aria-label="Highlights">
+            <div class="metric">
+              <strong>10K+</strong>
+              <span>Idea nodes organized into dynamic knowledge webs</span>
+            </div>
+            <div class="metric">
+              <strong>2.5K</strong>
+              <span>Creators, students, and researchers building with BrainX</span>
+            </div>
+            <div class="metric">
+              <strong>98%</strong>
+              <span>Connection relevance in AI-assisted semantic mapping</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="brain-shell">
+            <div class="visual-label">
+              <div>
+                <strong>Live neural workspace</strong>
+                <span>Ideas become clusters, pathways, and insights</span>
+              </div>
+              <div class="status-pill">Synced 1.2s ago</div>
+            </div>
+
+            <div class="brain-map" aria-hidden="true">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                <path d="M18 24 C36 30, 44 42, 50 50" stroke="rgba(141,243,255,0.34)" stroke-width="0.5" fill="none"/>
+                <path d="M80 22 C66 30, 56 40, 50 50" stroke="rgba(255,131,95,0.28)" stroke-width="0.5" fill="none"/>
+                <path d="M20 74 C36 66, 46 58, 50 50" stroke="rgba(141,243,255,0.32)" stroke-width="0.5" fill="none"/>
+                <path d="M82 78 C66 67, 58 58, 50 50" stroke="rgba(255,211,122,0.28)" stroke-width="0.5" fill="none"/>
+                <path d="M10 58 C24 56, 37 54, 50 50" stroke="rgba(141,243,255,0.18)" stroke-width="0.5" fill="none"/>
+                <path d="M90 58 C74 54, 63 52, 50 50" stroke="rgba(255,131,95,0.18)" stroke-width="0.5" fill="none"/>
+              </svg>
+              <div class="map-node n1"><span>Research</span></div>
+              <div class="map-node n2"><span>Goals</span></div>
+              <div class="map-node n3"><span>Projects</span></div>
+              <div class="map-node n4"><span>Patterns</span></div>
+              <div class="map-node n5"><span>Ideas</span></div>
+              <div class="map-node n6"><span>Insights</span></div>
+              <div class="map-node core"><span>BrainX Core</span></div>
+            </div>
+
+            <div class="insight-panel">
+              <article class="insight-card">
+                <h3>Context Threads</h3>
+                <p>
+                  BrainX groups connected notes into meaningful trails, so one question can lead
+                  you through the exact chain of thinking that created an idea.
+                </p>
+              </article>
+              <article class="insight-card">
+                <h3>Insight Signals</h3>
+                <p>
+                  The system detects repeated themes, missing links, and unexpected relationships
+                  across your work to surface what your memory might miss.
+                </p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Core Features</span>
+            <h2>More than note-taking. This is a visual thinking system.</h2>
+          </div>
+          <p>
+            BrainX gives structure to fast thoughts, deep research, long-term planning,
+            and creative exploration without forcing your mind into rigid folders.
+          </p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="card">
+            <div class="feature-icon">🧠</div>
+            <h3>Neural Mapping</h3>
+            <p>
+              Turn notes into visual nodes and see relationships expand naturally as your
+              knowledge grows over time.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="feature-icon">⚡</div>
+            <h3>AI Connections</h3>
+            <p>
+              Let BrainX discover hidden links between ideas, articles, plans, people,
+              and unfinished thoughts.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="feature-icon">📈</div>
+            <h3>Growth Tracking</h3>
+            <p>
+              Watch your thinking evolve with activity trails, topic clusters, and insight
+              density across projects.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="feature-icon">🛰️</div>
+            <h3>Memory Recall</h3>
+            <p>
+              Search by meaning instead of exact keywords and recover ideas based on
+              context, not just titles.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="stories">
+      <div class="container story-grid">
+        <article class="card story-copy">
+          <span class="eyebrow">What Is BrainX?</span>
+          <h2>BrainX acts like a second brain that keeps your best thinking alive.</h2>
+          <p>
+            Every person captures fragments: lessons from books, project notes, startup ideas,
+            goals, sketches, research links, voice memos. BrainX brings those fragments together
+            into one responsive system that helps you understand not just what you know, but how
+            everything you know fits together.
+          </p>
+          <ul>
+            <li><strong>For students:</strong> connect lectures, revision notes, and key concepts into a clear learning map.</li>
+            <li><strong>For creators:</strong> collect sparks of inspiration and turn them into campaigns, products, stories, or brands.</li>
+            <li><strong>For founders:</strong> map strategy, customer pain points, and product insights in one place.</li>
+          </ul>
+        </article>
+
+        <div class="story-panel">
+          <article class="mini-card">
+            <h3>Why it feels different</h3>
+            <p>
+              Most productivity tools store information. BrainX helps information think with you.
+              Instead of static lists, you get a flexible system that grows, reorganizes, and
+              reveals new directions as your work expands.
+            </p>
+          </article>
+
+          <article class="mini-card">
+            <h4>Best use cases</h4>
+            <ul>
+              <li>Personal knowledge management</li>
+              <li>Visual study and revision planning</li>
+              <li>Creative brainstorming and worldbuilding</li>
+              <li>Research synthesis and long-term idea development</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Simple Workflow</span>
+            <h2>Capture fast, connect deeply, grow continuously.</h2>
+          </div>
+          <p>
+            BrainX is designed to stay lightweight in the moment and powerful in the background,
+            so it helps without slowing you down.
+          </p>
+        </div>
+
+        <div class="steps">
+          <article class="card">
+            <span class="step-number">01</span>
+            <h3>Capture anything</h3>
+            <p>
+              Save quick notes, research snippets, ideas, tasks, and reflections the second they
+              appear. No complicated setup required.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="step-number">02</span>
+            <h3>Let AI organize it</h3>
+            <p>
+              BrainX detects themes, creates connections, and clusters your knowledge into visual
+              pathways you can actually explore.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="step-number">03</span>
+            <h3>Turn thinking into output</h3>
+            <p>
+              Move from scattered ideas to essays, strategies, study plans, product concepts, or
+              creative projects with clearer momentum.
+            </p>
+          </article>
+        </div>
+
+        <div class="stats-band">
+          <div class="stats-grid">
+            <div class="stat-box">
+              <strong>300+</strong>
+              <span>Users online right now exploring live maps</span>
+            </div>
+            <div class="stat-box">
+              <strong>47%</strong>
+              <span>Faster retrieval of context compared with manual folders</span>
+            </div>
+            <div class="stat-box">
+              <strong>6.2x</strong>
+              <span>More cross-topic connections discovered over time</span>
+            </div>
+            <div class="stat-box">
+              <strong>24/7</strong>
+              <span>Continuous AI support for insight, structure, and recall</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="visuals">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Brain Visuals</span>
+            <h2>See your knowledge like an expanding digital ecosystem.</h2>
+          </div>
+          <p>
+            The interface is built to feel immersive, intelligent, and clear. Each visual layer
+            helps translate abstract thinking into something you can navigate with confidence.
+          </p>
+        </div>
+
+        <div class="gallery">
+          <div class="gallery-main">
+            <article class="image-card">
+              <img
+                src="https://images.unsplash.com/photo-1581091870622-1e7f1c7d0d4a?auto=format&fit=crop&w=1200&q=80"
+                alt="Futuristic brain-inspired digital interface"
+              >
+              <div class="image-caption">
+                <h3>Neural Interface Layers</h3>
+                <p>Explore clusters, pathways, and priority signals inside a calm high-tech workspace.</p>
+              </div>
+            </article>
+          </div>
+
+          <div class="gallery-side">
+            <article class="image-card">
+              <img
+                src="https://images.unsplash.com/photo-1559757175-0eb30cd8c063?auto=format&fit=crop&w=1200&q=80"
+                alt="Detailed technology-inspired visualization"
+              >
+              <div class="image-caption">
+                <h3>Insight Detection</h3>
+                <p>Notice emerging patterns before they become obvious in daily work.</p>
+              </div>
+            </article>
+
+            <article class="image-card">
+              <img
+                src="https://images.unsplash.com/photo-1507146153580-69a1fe6d8aa1?auto=format&fit=crop&w=1200&q=80"
+                alt="Connected nodes representing creative thinking"
+              >
+              <div class="image-caption">
+                <h3>Creative Flow Mapping</h3>
+                <p>Connect ideas across projects, learning, and long-term vision without losing context.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">User Stories</span>
+            <h2>Built for people who want their ideas to compound.</h2>
+          </div>
+          <p>
+            BrainX is especially valuable when you work across many topics and need a system
+            that reveals connections instead of burying them.
+          </p>
+        </div>
+
+        <div class="testimonial-grid">
+          <article class="card">
+            <blockquote>
+              “I stopped losing brilliant half-finished thoughts. BrainX made my research feel
+              structured without making it rigid.”
+            </blockquote>
+            <cite>Amelia, postgraduate student</cite>
+          </article>
+
+          <article class="card">
+            <blockquote>
+              “Our startup notes, customer interviews, and roadmap now live in one connected
+              system. Strategy meetings are faster because context is visible.”
+            </blockquote>
+            <cite>Rahim, product founder</cite>
+          </article>
+
+          <article class="card">
+            <blockquote>
+              “The visual map helps me jump between ideas for content, design, and planning
+              without forgetting where each one came from.”
+            </blockquote>
+            <cite>Sophia, creator and brand strategist</cite>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <div class="cta-card">
+          <div>
+            <span class="eyebrow">Ready To Build?</span>
+            <h2>Step into a workspace that remembers, organizes, and expands your thinking.</h2>
+            <p>
+              BrainX is made for curious minds, fast-moving teams, and anyone who wants their
+              ideas to become easier to revisit, combine, and turn into real outcomes.
+            </p>
+            <div class="hero-actions" style="margin-top: 24px; margin-bottom: 0;">
+              <a class="button button-primary" href="signup.html">Create Your Brain</a>
+              <a class="button button-ghost" href="dashboard.html">View Dashboard</a>
+            </div>
+          </div>
+
+          <div class="cta-list">
+            <div class="cta-item">
+              <strong>Capture without friction</strong>
+              Save ideas quickly and let structure emerge automatically.
+            </div>
+            <div class="cta-item">
+              <strong>Connect what matters</strong>
+              Reveal links between notes, questions, goals, and research.
+            </div>
+            <div class="cta-item">
+              <strong>Think visually every day</strong>
+              Turn complex mental work into a space you can actually navigate.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside id="notify" class="toast-stack" aria-live="polite" aria-label="Live activity"></aside>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <section class="footer-card">
+          <h3>BrainX</h3>
+          <p>
+            An AI-powered second brain for students, creators, founders, and deep thinkers who
+            want ideas to stay connected instead of getting lost.
+          </p>
+        </section>
+
+        <section class="footer-card">
+          <h4>Product</h4>
+          <p><a href="#features">Features</a></p>
+          <p><a href="#how-it-works">Workflow</a></p>
+          <p><a href="#visuals">Visuals</a></p>
+        </section>
+
+        <section class="footer-card">
+          <h4>Contact</h4>
+          <p>Email: officialfarhanhossain31@gmail.com</p>
+          <p>Phone: 07448 156855</p>
+        </section>
+
+        <section class="footer-card">
+          <h4>Mission</h4>
+          <p>
+            Help people think more clearly, remember more meaningfully, and turn knowledge into
+            action through visual AI mapping.
+          </p>
+        </section>
+      </div>
+
+      <p class="footer-note">BrainX © 2026. Designed as a futuristic second-brain experience.</p>
+    </div>
+  </footer>
+
+  <script>
+    const notifications = [
+      ["New mind joined", "A creator from London started building a fresh knowledge map."],
+      ["Insight detected", "BrainX linked design research with your product strategy notes."],
+      ["Momentum spike", "300+ users are actively connecting ideas right now."],
+      ["Cluster expanded", "Your learning map gained 12 new semantic links in the last hour."],
+      ["Recall improved", "AI search found a hidden note related to your active project."]
+    ];
+
+    const notifyRoot = document.getElementById("notify");
+
+    function addToast() {
+      const [title, body] = notifications[Math.floor(Math.random() * notifications.length)];
+      const toast = document.createElement("div");
+      toast.className = "toast";
+      toast.innerHTML = `<strong>${title}</strong><span>${body}</span>`;
+      notifyRoot.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateX(24px)";
+      }, 4200);
+
+      setTimeout(() => {
+        toast.remove();
+      }, 4700);
+    }
+
+    addToast();
+    setInterval(addToast, 3200);
+  </script>
+</body>
+</html>

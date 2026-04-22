@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BrainX Dashboard | Decision Map</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #031219;
+      --panel: rgba(8, 26, 35, 0.82);
+      --panel-soft: rgba(255, 255, 255, 0.04);
+      --text: #eefcff;
+      --muted: #9ebcc7;
+      --cyan: #8df3ff;
+      --teal: #2dd7d5;
+      --coral: #ff8864;
+      --gold: #ffd37b;
+      --violet: #a2a6ff;
+      --shadow: 0 28px 80px rgba(0, 0, 0, 0.34);
+      --radius: 28px;
+      --max: 1220px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Outfit", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(141,243,255,.18), transparent 24%),
+        radial-gradient(circle at 88% 14%, rgba(255,136,100,.14), transparent 20%),
+        radial-gradient(circle at bottom, rgba(162,166,255,.12), transparent 28%),
+        linear-gradient(180deg, #020b10 0%, #05151d 50%, #020d13 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: radial-gradient(circle at center, black 55%, transparent 95%);
+      opacity: .25;
+    }
+
+    .container {
+      width: min(var(--max), calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(16px);
+      background: rgba(2, 11, 16, 0.72);
+      border-bottom: 1px solid rgba(255,255,255,.05);
+    }
+
+    .header-bar {
+      min-height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      color: white;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(141,243,255,.92), rgba(45,215,213,.24));
+      color: #06242d;
+      box-shadow: 0 12px 30px rgba(45,215,213,.3);
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 22px;
+      border-radius: 16px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-weight: 600;
+      text-decoration: none;
+      transition: .2s ease;
+    }
+
+    .button:hover { transform: translateY(-2px); }
+
+    .button-primary {
+      background: linear-gradient(135deg, var(--cyan), var(--coral));
+      color: #06212b;
+      box-shadow: 0 18px 42px rgba(45,215,213,.24);
+    }
+
+    .button-ghost {
+      background: rgba(255,255,255,.04);
+      border-color: rgba(255,255,255,.08);
+      color: var(--text);
+    }
+
+    .hero {
+      padding: 42px 0 30px;
+    }
+
+    .hero-grid,
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+
+    .panel {
+      padding: 26px;
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,.05), transparent 32%), var(--panel);
+      border: 1px solid rgba(255,255,255,.08);
+      box-shadow: var(--shadow);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      color: var(--cyan);
+      font-size: .86rem;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      font-family: "Space Grotesk", sans-serif;
+    }
+
+    .hero-copy h1 {
+      margin-top: 18px;
+      font-size: clamp(2.6rem, 5vw, 4.7rem);
+      line-height: .96;
+    }
+
+    .hero-copy p,
+    .summary-card p,
+    .summary-card li {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .highlight {
+      margin-top: 14px;
+      padding: 16px 18px;
+      border-radius: 20px;
+      background: var(--panel-soft);
+      border: 1px solid rgba(255,255,255,.07);
+    }
+
+    .input-card {
+      margin-top: 18px;
+      padding: 20px;
+      border-radius: 24px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.07);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 160px;
+      resize: vertical;
+      padding: 18px;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,.1);
+      background: rgba(1,13,18,.72);
+      color: var(--text);
+      outline: none;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .chip {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .composer-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .workspace {
+      padding: 10px 0 60px;
+    }
+
+    .brain-map {
+      position: relative;
+      min-height: 620px;
+      border-radius: 30px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at center, rgba(141,243,255,.1), transparent 36%),
+        linear-gradient(180deg, rgba(4,18,24,.92), rgba(2,11,16,.96));
+      border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .brain-map svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .node-layer {
+      position: absolute;
+      inset: 0;
+    }
+
+    .node {
+      position: absolute;
+      min-width: 140px;
+      max-width: 180px;
+      padding: 14px 16px;
+      border-radius: 24px;
+      background: rgba(4,20,27,.88);
+      border: 1px solid rgba(255,255,255,.1);
+      box-shadow: 0 18px 32px rgba(0,0,0,.24);
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      transition: .5s ease;
+    }
+
+    .node.visible { opacity: 1; }
+
+    .node.core {
+      min-width: 220px;
+      max-width: 260px;
+      background: linear-gradient(135deg, rgba(141,243,255,.96), rgba(45,215,213,.72));
+      color: #03232c;
+      font-weight: 700;
+      border: none;
+    }
+
+    .node-label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: .78rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--cyan);
+    }
+
+    .node.core .node-label,
+    .node.core .node-text {
+      color: #03232c;
+    }
+
+    .empty-state,
+    .processing-overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .processing-overlay {
+      background: linear-gradient(180deg, rgba(2,11,16,.7), rgba(2,11,16,.92));
+      transition: .4s ease;
+    }
+
+    .processing-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .processing-card {
+      width: min(92%, 420px);
+      padding: 24px;
+      border-radius: 28px;
+      background: rgba(4,20,27,.9);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .orb {
+      width: 104px;
+      height: 104px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, var(--cyan), var(--teal), var(--violet), var(--coral), var(--cyan));
+      animation: spin 4s linear infinite;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      margin-top: 18px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--cyan), var(--coral));
+      transition: width .35s ease;
+    }
+
+    .summary {
+      display: grid;
+      gap: 18px;
+    }
+
+    .summary-card {
+      padding: 20px;
+      border-radius: 24px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .summary-card ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .mini-stat {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.06);
+    }
+
+    .mini-stat strong {
+      display: block;
+      font-size: 1.35rem;
+      color: var(--cyan);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid,
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-bar">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">BX</span>
+        <span>BrainX</span>
+      </a>
+      <a class="button button-ghost" href="index.html">Back Home</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <article class="panel hero-copy">
+          <span class="eyebrow">Enter Brain Experience</span>
+          <h1>Type one decision. Get a proper answer and a visual map.</h1>
+          <p>Users enter a question, BrainX analyzes it, gives a recommendation, and shows the result in a visual brain map.</p>
+
+          <div class="highlight">
+            <strong>What this page does</strong>
+            <div style="color:#9ebcc7;line-height:1.7;">It takes a user question like “Should I study abroad or stay home?” and turns it into options, risks, opportunities, emotions, and next steps.</div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <span class="eyebrow">Thought Input</span>
+          <h2 style="margin-top:14px;">What decision are you thinking about?</h2>
+
+          <div class="input-card">
+            <textarea id="decisionInput" placeholder="Example: Should I leave my current job and start my own business?"></textarea>
+
+            <div class="chip-row">
+              <button class="chip" type="button" data-prompt="Should I study abroad next year or stay close to home for university?">Study abroad</button>
+              <button class="chip" type="button" data-prompt="Should I leave my job and start my own clothing brand this year?">Start a business</button>
+              <button class="chip" type="button" data-prompt="Should I focus on YouTube content creation or continue building software products?">Choose a path</button>
+            </div>
+
+            <div class="composer-row">
+              <span style="color:#9ebcc7;">Click the button to generate the map.</span>
+              <button id="generateButton" class="button button-primary" type="button">Generate Brain Map</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <div class="container workspace-grid">
+        <article class="panel">
+          <h2 style="margin-bottom:16px;">Decision Map</h2>
+          <div class="brain-map">
+            <svg id="connectionLayer" viewBox="0 0 1000 620" preserveAspectRatio="none"></svg>
+            <div id="nodeLayer" class="node-layer"></div>
+
+            <div id="emptyState" class="empty-state">
+              <div>
+                <h3>BrainX is ready</h3>
+                <p style="color:#9ebcc7;">Type a question and click Generate Brain Map.</p>
+              </div>
+            </div>
+
+            <div id="processingOverlay" class="processing-overlay hidden">
+              <div class="processing-card">
+                <div class="orb"></div>
+                <h3>BrainX is analyzing...</h3>
+                <p style="color:#9ebcc7;">Please wait while the system builds your decision map.</p>
+                <div class="progress-track">
+                  <div id="progressBar" class="progress-bar"></div>
+                </div>
+                <div id="processingText" style="margin-top:12px;color:#8df3ff;">Scanning intent...</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <aside class="summary">
+          <section class="panel">
+            <h2 id="summaryTitle">No decision mapped yet</h2>
+            <p id="summaryText" style="color:#9ebcc7;">Your result will appear here after generation.</p>
+
+            <div class="mini-stats">
+              <div class="mini-stat">
+                <strong id="nodeCount">0</strong>
+                <span style="color:#9ebcc7;">Nodes</span>
+              </div>
+              <div class="mini-stat">
+                <strong id="signalCount">0</strong>
+                <span style="color:#9ebcc7;">Signals</span>
+              </div>
+              <div class="mini-stat">
+                <strong id="clarityScore">0%</strong>
+                <span style="color:#9ebcc7;">Clarity</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel summary-card">
+            <h3>Brain Recommendation</h3>
+            <p id="brainAnswer">BrainX will place a direct recommendation here.</p>
+          </section>
+
+          <section class="panel summary-card">
+            <h3>Key Insight</h3>
+            <p id="keyInsight">BrainX will place the strongest insight here.</p>
+          </section>
+
+          <section class="panel summary-card">
+            <h3>Recommended Next Moves</h3>
+            <ul id="nextMoves">
+              <li>Enter a decision question.</li>
+              <li>Click Generate Brain Map.</li>
+              <li>Read the answer and visual nodes.</li>
+            </ul>
+          </section>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const textarea = document.getElementById("decisionInput");
+    const generateButton = document.getElementById("generateButton");
+    const chips = document.querySelectorAll(".chip");
+    const nodeLayer = document.getElementById("nodeLayer");
+    const connectionLayer = document.getElementById("connectionLayer");
+    const processingOverlay = document.getElementById("processingOverlay");
+    const progressBar = document.getElementById("progressBar");
+    const processingText = document.getElementById("processingText");
+    const emptyState = document.getElementById("emptyState");
+    const summaryTitle = document.getElementById("summaryTitle");
+    const summaryText = document.getElementById("summaryText");
+    const brainAnswer = document.getElementById("brainAnswer");
+    const keyInsight = document.getElementById("keyInsight");
+    const nextMoves = document.getElementById("nextMoves");
+    const nodeCount = document.getElementById("nodeCount");
+    const signalCount = document.getElementById("signalCount");
+    const clarityScore = document.getElementById("clarityScore");
+
+    const stageMessages = [
+      "Scanning intent...",
+      "Detecting emotional pressure...",
+      "Comparing opportunities and risks...",
+      "Building semantic pathways...",
+      "Rendering neural decision map..."
+    ];
+
+    function extractChoices(text) {
+      const cleaned = text.replace(/^(should i|can i|do i)\s+/i, "").replace(/[?!.]+$/, "");
+      const parts = cleaned.split(/\s+or\s+/i).map(item => item.trim()).filter(Boolean);
+      return parts.length >= 2 ? [parts[0], parts[1]] : null;
+    }
+
+    function summarize(text) {
+      const clean = text.trim().replace(/\s+/g, " ");
+      return clean.length > 70 ? clean.slice(0, 67) + "..." : clean;
+    }
+
+    function buildData(text) {
+      const choices = extractChoices(text);
+      const coreText = summarize(text);
+
+      let option1 = "Explore the safer path first";
+      let option2 = "Test the bolder path in a controlled way";
+      let answer = "BrainX recommends reducing uncertainty with one practical test before making a final commitment.";
+
+      if (choices) {
+        option1 = "Path A: " + choices[0];
+        option2 = "Path B: " + choices[1];
+        answer = `BrainX recommends comparing "${choices[0]}" and "${choices[1]}" through a short real-world test before choosing fully.`;
+      }
+
+      return {
+        summaryTitle: "Recommended answer: test before full commitment",
+        summaryText: `BrainX analyzed "${coreText}" and generated a structured answer around the main choice, its pressure points, and next actions.`,
+        brainAnswer: answer,
+        keyInsight: "The strongest pattern is that clarity will come faster from action than from more internal overthinking.",
+        nextMoves: [
+          "Write down your top three priorities.",
+          "Run one small low-risk test this week.",
+          "Review the result before making the final choice."
+        ],
+        clarity: 88,
+        signals: 8,
+        nodes: [
+          { id: "core", label: "Central Decision", text: coreText, x: 50, y: 50, type: "core" },
+          { id: "n1", label: "Option", text: option1, x: 18, y: 22 },
+          { id: "n2", label: "Option", text: option2, x: 82, y: 22 },
+          { id: "n3", label: "Risk", text: "Waiting too long may create regret", x: 18, y: 78 },
+          { id: "n4", label: "Risk", text: "Fear may be hiding inside practical language", x: 34, y: 88 },
+          { id: "n5", label: "Opportunity", text: "A small experiment can unlock clarity", x: 82, y: 76 },
+          { id: "n6", label: "Emotion", text: "There is tension between safety and growth", x: 8, y: 50 },
+          { id: "n7", label: "Next Step", text: "Run a low-risk test before choosing", x: 68, y: 10 },
+          { id: "n8", label: "Insight", text: "Action will clarify the decision faster", x: 50, y: 92 }
+        ]
+      };
+    }
+
+    function drawConnections(nodes) {
+      const core = nodes[0];
+      const lines = nodes.slice(1).map(node => {
+        return `<path d="M ${core.x * 10} ${core.y * 6.2} Q ${(core.x + node.x) * 5} ${((core.y + node.y) / 2) * 6.2 - 40} ${node.x * 10} ${node.y * 6.2}" stroke="rgba(141,243,255,.3)" stroke-width="2" fill="none" stroke-dasharray="8 10" />`;
+      }).join("");
+      connectionLayer.innerHTML = lines;
+    }
+
+    function renderNodes(nodes) {
+      nodeLayer.innerHTML = "";
+      nodes.forEach((node, index) => {
+        const el = document.createElement("article");
+        el.className = "node" + (node.type === "core" ? " core" : "");
+        el.style.left = node.x + "%";
+        el.style.top = node.y + "%";
+        el.innerHTML = `
+          <span class="node-label">${node.label}</span>
+          <span class="node-text">${node.text}</span>
+        `;
+        nodeLayer.appendChild(el);
+        setTimeout(() => el.classList.add("visible"), index * 120);
+      });
+    }
+
+    function updateSummary(data) {
+      summaryTitle.textContent = data.summaryTitle;
+      summaryText.textContent = data.summaryText;
+      brainAnswer.textContent = data.brainAnswer;
+      keyInsight.textContent = data.keyInsight;
+      nextMoves.innerHTML = data.nextMoves.map(item => `<li>${item}</li>`).join("");
+      nodeCount.textContent = data.nodes.length;
+      signalCount.textContent = data.signals;
+      clarityScore.textContent = data.clarity + "%";
+    }
+
+    function generateMap() {
+      const text = textarea.value.trim();
+      if (!text) {
+        textarea.focus();
+        return;
+      }
+
+      emptyState.style.display = "none";
+      processingOverlay.classList.remove("hidden");
+      progressBar.style.width = "0%";
+
+      let progress = 0;
+      let stage = 0;
+
+      const progressTimer = setInterval(() => {
+        progress = Math.min(progress + 18, 95);
+        progressBar.style.width = progress + "%";
+        if (stage < stageMessages.length - 1) {
+          processingText.textContent = stageMessages[stage];
+          stage++;
+        }
+      }, 400);
+
+      setTimeout(() => {
+        clearInterval(progressTimer);
+        progressBar.style.width = "100%";
+        processingText.textContent = "Neural map complete";
+
+        const data = buildData(text);
+        drawConnections(data.nodes);
+        renderNodes(data.nodes);
+        updateSummary(data);
+
+        setTimeout(() => {
+          processingOverlay.classList.add("hidden");
+        }, 300);
+      }, 2600);
+    }
+
+    chips.forEach(chip => {
+      chip.addEventListener("click", () => {
+        textarea.value = chip.dataset.prompt;
+      });
+    });
+
+    generateButton.addEventListener("click", generateMap);
+  </script>
+</body>
+</html>

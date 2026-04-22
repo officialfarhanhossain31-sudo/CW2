@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create BrainX Account</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #06131a;
+      --panel: rgba(10, 29, 39, 0.82);
+      --text: #edf9fb;
+      --muted: #9fc0ca;
+      --cyan: #8df3ff;
+      --coral: #ff835f;
+      --success: #7ff2b7;
+      --danger: #ff9a9a;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+      --radius: 24px;
+      --max: 1140px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Outfit", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(52, 213, 235, 0.18), transparent 24%),
+        radial-gradient(circle at top right, rgba(255, 131, 95, 0.16), transparent 22%),
+        linear-gradient(180deg, #041118 0%, #07161d 100%);
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .container { width: min(var(--max), calc(100% - 32px)); margin: 0 auto; }
+    .header { padding: 24px 0; }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: linear-gradient(145deg, var(--cyan), rgba(52, 213, 235, 0.2));
+      color: #04212b;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 13px 20px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.2s ease;
+    }
+
+    .button:hover { transform: translateY(-2px); }
+    .button-primary {
+      background: linear-gradient(135deg, var(--cyan), var(--coral));
+      color: #06212b;
+    }
+
+    .button-ghost {
+      background: rgba(255,255,255,.04);
+      border-color: rgba(255,255,255,.08);
+      color: var(--text);
+    }
+
+    .hero { padding: 20px 0 48px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 0.98fr 1.02fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      padding: 28px;
+      border-radius: var(--radius);
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,.08);
+      box-shadow: var(--shadow);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      color: var(--cyan);
+      font-size: .86rem;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    h1, h2 {
+      margin: 0;
+      font-family: "Space Grotesk", sans-serif;
+    }
+
+    h1 {
+      margin-top: 16px;
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      line-height: 0.98;
+    }
+
+    p { color: var(--muted); line-height: 1.75; }
+
+    .feature-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .feature-item {
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .feature-item strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    form {
+      display: grid;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    label {
+      display: grid;
+      gap: 8px;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.1);
+      background: rgba(2, 13, 18, 0.72);
+      color: var(--text);
+      outline: none;
+    }
+
+    .helper {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .message {
+      display: none;
+      padding: 14px 16px;
+      border-radius: 16px;
+      font-size: 0.96rem;
+    }
+
+    .message.show { display: block; }
+    .message.error {
+      background: rgba(255, 154, 154, 0.12);
+      border: 1px solid rgba(255, 154, 154, 0.22);
+      color: var(--danger);
+    }
+    .message.success {
+      background: rgba(127, 242, 183, 0.12);
+      border: 1px solid rgba(127, 242, 183, 0.22);
+      color: var(--success);
+    }
+
+    .mail-box {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .link-line { color: var(--muted); }
+    .link-line a { color: var(--cyan); }
+
+    @media (max-width: 920px) {
+      .grid, .two-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">BX</span>
+        <span>BrainX</span>
+      </a>
+      <a class="button button-ghost" href="index.html">Back Home</a>
+    </div>
+  </header>
+
+  <main class="hero">
+    <div class="container grid">
+      <section class="panel">
+        <span class="eyebrow">Create Account</span>
+        <h1>Open your BrainX account and start building your second brain.</h1>
+        <p>Create an account to access the BrainX dashboard, generate visual decision maps, and organize your ideas in one connected workspace.</p>
+
+        <div class="feature-list">
+          <div class="feature-item"><strong>Direct access to the dashboard</strong>After account creation, users can move straight into the BrainX workspace.</div>
+          <div class="feature-item"><strong>Welcome email experience</strong>The form shows a welcome confirmation message, and a backend example can send a real email.</div>
+          <div class="feature-item"><strong>Simple demo authentication</strong>This version uses browser storage so the full flow works without a database first.</div>
+        </div>
+
+        <div class="mail-box">
+          <strong>Welcome email note</strong>
+          A real confirmation or welcome email must be sent from a backend server, not directly from HTML.
+        </div>
+      </section>
+
+      <section class="panel">
+        <span class="eyebrow">Signup Portal</span>
+        <h2 style="margin-top:16px;">Create your BrainX account</h2>
+        <p class="helper">Fill in your details below. After signup, the user is redirected to the dashboard.</p>
+
+        <div id="message" class="message"></div>
+
+        <form id="signupForm">
+          <div class="two-col">
+            <label>
+              Full name
+              <input id="name" type="text" placeholder="Farhan Hossain" required>
+            </label>
+
+            <label>
+              Username
+              <input id="username" type="text" placeholder="brainx_user" required>
+            </label>
+          </div>
+
+          <label>
+            Email address
+            <input id="email" type="email" placeholder="you@example.com" required>
+          </label>
+
+          <div class="two-col">
+            <label>
+              Password
+              <input id="password" type="password" placeholder="Create a password" required>
+            </label>
+
+            <label>
+              Confirm password
+              <input id="confirmPassword" type="password" placeholder="Repeat your password" required>
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <span class="link-line">Already have an account? <a href="login.html">Log in</a></span>
+            <button class="button button-primary" type="submit">Create Account</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const signupForm = document.getElementById("signupForm");
+    const message = document.getElementById("message");
+
+    function showMessage(type, text) {
+      message.className = "message show " + type;
+      message.textContent = text;
+    }
+
+    function getUsers() {
+      try {
+        const raw = localStorage.getItem("brainxUsers");
+        return raw ? JSON.parse(raw) : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem("brainxUsers", JSON.stringify(users));
+    }
+
+    function setCurrentUser(user) {
+      localStorage.setItem("brainxUser", JSON.stringify(user));
+    }
+
+    signupForm.addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const name = document.getElementById("name").value.trim();
+      const username = document.getElementById("username").value.trim();
+      const email = document.getElementById("email").value.trim().toLowerCase();
+      const password = document.getElementById("password").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+      const users = getUsers();
+
+      if (password !== confirmPassword) {
+        showMessage("error", "Passwords do not match. Please enter the same password in both fields.");
+        return;
+      }
+
+      if (password.length < 6) {
+        showMessage("error", "Password must be at least 6 characters long.");
+        return;
+      }
+
+      const existingUser = users.find(function(user) {
+        return user.email === email || user.username.toLowerCase() === username.toLowerCase();
+      });
+
+      if (existingUser) {
+        showMessage("error", "An account with this email or username already exists.");
+        return;
+      }
+
+      const newUser = {
+        name: name,
+        username: username,
+        email: email,
+        password: password,
+        createdAt: new Date().toISOString()
+      };
+
+      users.push(newUser);
+      saveUsers(users);
+      setCurrentUser({
+        name: newUser.name,
+        email: newUser.email
+      });
+
+      showMessage("success", "Account created successfully. Redirecting to your BrainX dashboard...");
+
+      setTimeout(function() {
+        window.location.href = "dashboard.html";
+      }, 1300);
+    });
+  </script>
+</body>
+</html>
+
